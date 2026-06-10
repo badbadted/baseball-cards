@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>棒球技巧卡</title>
+<style>
+:root{
+  --bg:#faf9f7; --surface:#ffffff;
+  --t1:#2b3240; --t2:#7b8492; --t3:#a3abb6;
+  --line:#e9eaed;
+  --ok:#4f8f76; --bad:#c07a5f;
+  --ok-ink:#3a7560; --bad-ink:#a55e44;
+  --ok-soft:#f1f6f3; --bad-soft:#f9f1ed;
+  --ok-bd:#dcebe4; --bad-bd:#efe0d8;
+  --shadow:0 1px 2px rgba(22,26,33,.04), 0 10px 34px rgba(22,26,33,.05);
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:"Helvetica Neue","PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;
+  background:var(--bg); color:var(--t1); line-height:1.6; letter-spacing:.005em;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* header + filters */
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+.htop{max-width:880px;margin:0 auto;padding:16px 18px 0;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:11px}
+.brand .logo{font-size:16px;font-weight:700;letter-spacing:.01em}
+.brand .sub{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.16em;color:var(--t3);text-transform:uppercase}
+.count{font-family:var(--mono);font-size:11.5px;color:var(--t3);font-weight:600}
+.filters{max-width:880px;margin:0 auto;padding:13px 18px 16px;display:flex;flex-direction:column;gap:9px}
+.frow{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+.flabel{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--t3);text-transform:uppercase;margin-right:1px}
+.flabel+.flabel,.frow .flabel:not(:first-child){margin-left:8px}
+.chip{border:1px solid var(--line);background:var(--surface);color:var(--t2);font:inherit;font-size:12.5px;font-weight:600;padding:6px 12px;border-radius:999px;cursor:pointer;transition:.14s;white-space:nowrap}
+.chip:hover{border-color:#d6d8dc}
+.chip.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.chip.star.on{background:#d6a849;border-color:#d6a849;color:#fff}
+#search{border:1px solid var(--line);border-radius:9px;padding:7px 12px;font:inherit;font-size:13px;width:170px;outline:none;background:var(--surface);color:var(--t1);transition:.14s}
+#search:focus{border-color:#cdd0d5}
+#search::placeholder{color:var(--t3)}
+
+/* layout */
+main{max-width:880px;margin:22px auto;padding:0 18px 48px}
+.pbar{height:3px;background:#edebe7;border-radius:999px;overflow:hidden;margin-bottom:18px}
+.pbar>i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s ease}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:30px 32px}
+
+/* card head */
+.chead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.badges{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.bdg{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:7px;letter-spacing:.02em;line-height:1.4}
+.bdg.bat{background:#f1ede7;color:#7a6a52}
+.bdg.pit{background:#eaeef2;color:#566377}
+.bdg.t-yao{background:#eef0f2;color:#5a6473}
+.bdg.t-chk{background:var(--bad-soft);color:var(--bad-ink)}
+.bdg.t-trn{background:var(--ok-soft);color:var(--ok-ink)}
+.bdg.t-gn{background:#edeff6;color:#5a6486}
+.star{width:34px;height:34px;border:1px solid var(--line);background:var(--surface);border-radius:9px;cursor:pointer;color:var(--t3);font-size:16px;line-height:1;display:grid;place-items:center;transition:.14s;flex:none}
+.star:hover{border-color:#d6d8dc}
+.star.on{color:#d6a849;border-color:#ecdcb4;background:#fdf9ef}
+
+.q{font-size:21px;font-weight:700;letter-spacing:-.01em;margin-top:15px;line-height:1.42;text-wrap:balance}
+.a{font-size:15.5px;color:#444b58;margin-top:11px;line-height:1.72}
+.parts{display:flex;flex-wrap:wrap;gap:6px;margin-top:15px}
+.pt{font-family:var(--mono);font-size:11px;font-weight:600;color:var(--t2);background:var(--bg);border:1px solid var(--line);padding:3px 8px;border-radius:6px;white-space:nowrap}
+
+/* figures */
+.figpair{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+.figcol{border:1px solid var(--line);border-radius:14px;padding:15px}
+.figcol.ok{background:var(--ok-soft);border-color:var(--ok-bd)}
+.figcol.bad{background:var(--bad-soft);border-color:var(--bad-bd)}
+.figcap{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.mk{width:21px;height:21px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;line-height:1}
+.ok .mk{background:var(--ok)} .bad .mk{background:var(--bad)}
+.cl{font-size:12.5px;font-weight:700;letter-spacing:.05em}
+.ok .cl{color:var(--ok-ink)} .bad .cl{color:var(--bad-ink)}
+.figbox{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:10px 8px}
+.figbox svg{width:100%;max-width:188px;height:auto;display:block;margin:0 auto}
+.figdesc{text-align:center;font-size:12.5px;font-weight:600;margin-top:11px;line-height:1.45}
+.ok .figdesc{color:var(--ok-ink)} .bad .figdesc{color:var(--bad-ink)}
+
+.src{margin-top:22px;padding-top:14px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--t2);display:flex;align-items:center;gap:10px}
+.src-k{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.1em;color:var(--t3);text-transform:uppercase;border:1px solid var(--line);border-radius:5px;padding:4px 7px;flex:none;white-space:nowrap}
+
+.empty{text-align:center;color:var(--t2);padding:60px 16px}
+.empty .eb{font-size:30px;color:#cfd4db;margin-bottom:14px}
+.empty p{font-size:14.5px}
+.empty .es{font-size:12.5px;color:var(--t3);margin-top:6px}
+
+/* nav */
+.nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:24px auto 0;max-width:880px}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--t1);font:inherit;font-size:14.5px;font-weight:600;padding:11px 22px;border-radius:12px;cursor:pointer;box-shadow:var(--shadow);transition:.12s;white-space:nowrap}
+.btn:hover{border-color:#d6d8dc}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.primary:hover{background:#1f2531}
+.prog{font-family:var(--mono);font-size:14px;color:var(--t2);font-weight:600;min-width:74px;text-align:center}
+.tools{display:flex;justify-content:center;margin-top:14px}
+.btn.sm{padding:8px 16px;font-size:13px;box-shadow:none;color:var(--t2)}
+.hk{text-align:center;font-size:11.5px;color:var(--t3);margin-top:16px;letter-spacing:.01em}
+
+@media(max-width:680px){
+  .htop{padding:13px 15px 0}
+  .brand .sub{display:none}
+  .filters{padding:11px 15px 14px}
+  #search{width:100%}
+  main{margin:16px auto;padding:0 13px 32px}
+  .card{padding:22px 18px;border-radius:18px}
+  .q{font-size:19px}
+  .figpair{grid-template-columns:1fr;gap:13px}
+  .btn{flex:1;padding:13px 8px}
+  .nav{gap:9px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="htop">
+    <div class="brand">
+      <span class="logo">棒球技巧卡</span>
+      <span class="sub">Technique Cards</span>
+    </div>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="filters">
+    <div class="frow">
+      <span class="flabel">動作</span>
+      <span class="chip on" data-act="all" onclick="setAct('all')">全部</span>
+      <span class="chip" data-act="打擊" onclick="setAct('打擊')">打擊</span>
+      <span class="chip" data-act="投球" onclick="setAct('投球')">投球</span>
+      <span class="flabel">類型</span>
+      <span class="chip on" data-type="all" onclick="setType('all')">全部</span>
+      <span class="chip" data-type="要領" onclick="setType('要領')">要領</span>
+      <span class="chip" data-type="檢查點" onclick="setType('檢查點')">檢查點</span>
+      <span class="chip" data-type="訓練" onclick="setType('訓練')">訓練</span>
+      <span class="chip" data-type="觀念" onclick="setType('觀念')">觀念</span>
+      <input id="search" placeholder="搜尋…" oninput="onSearch()">
+    </div>
+    <div class="frow" id="partRow"><span class="flabel">部位</span></div>
+  </div>
+</header>
+
+<main>
+  <div class="pbar"><i id="pbar"></i></div>
+  <div class="card" id="card"></div>
+  <div class="nav">
+    <button class="btn" onclick="prev()">← 上一張</button>
+    <span class="prog" id="prog">01 / 01</span>
+    <button class="btn primary" onclick="next()">下一張 →</button>
+  </div>
+  <div class="tools"><button class="btn sm" onclick="shuffle()">洗牌</button></div>
+  <div class="hk">鍵盤 ← → 切換　·　左右滑動切換</div>
+</main>
+
+<script>
+/* ============ 乾淨動作示意引擎 ============ */
+const W=250,H=300;
+const FIG_LINE="#6e7785", FIG_FILL="#edeff3", FIG_DK="#49515e",
+      HEAD="#ecdfce", HAND="#e6d6c2", CAP="#3c434f", BAT_W="#b89b6e", BALL_BD="#9aa4b2";
+const OK="var(--ok)", BAD="var(--bad)", GUIDE="#9aa4b2";
+
+const P=p=>`${p[0]} ${p[1]}`;
+const M=(b,o)=>Object.assign({},b,o);
+function ln(a,b,c,w){return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;}
+function dot(p,r,f,s,sw){return `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${f}"${s?` stroke="${s}" stroke-width="${sw||2}"`:""}/>`;}
+function arr(a,b,c,w){w=w||4;const an=Math.atan2(b[1]-a[1],b[0]-a[0]),h=10,
+  p1=[b[0]-h*Math.cos(an-0.42),b[1]-h*Math.sin(an-0.42)],
+  p2=[b[0]-h*Math.cos(an+0.42),b[1]-h*Math.sin(an+0.42)];
+  return ln(a,b,c,w)+`<polygon points="${b[0]},${b[1]} ${p1[0]},${p1[1]} ${p2[0]},${p2[1]}" fill="${c}"/>`;}
+function gl(a,b,c){return ln(a,b,c,3.5)+dot(a,3,c)+dot(b,3,c);}
+function gdash(a,b,c){return `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${c}" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>`;}
+function gring(p,c){return `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="none" stroke="${c}" stroke-width="2.5"/>`;}
+function shoe(p){return `<ellipse cx="${p[0]}" cy="${p[1]+2}" rx="10.5" ry="4.5" fill="${FIG_DK}"/>`;}
+function hd(p,d){const cx=p[0],cy=p[1],r=20,k=d==="L"?-1:1;
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${HEAD}" stroke="${FIG_LINE}" stroke-width="2.5"/>`
+    +`<path d="M ${cx-r} ${cy-3} A ${r} ${r} 0 0 1 ${cx+r} ${cy-3} Z" fill="${CAP}"/>`
+    +`<rect x="${k>0?cx+r-3:cx-r-12}" y="${cy-10}" width="15" height="5.5" rx="2.5" fill="${CAP}"/>`;}
+function fig(J,guides=""){
+  let s=`<line x1="24" y1="282" x2="226" y2="282" stroke="#e2e5ea" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round"/>`;
+  s+=`<path d="M ${P(J.sL)} L ${P(J.sR)} L ${P(J.hipR)} L ${P(J.hipL)} Z" fill="${FIG_FILL}" stroke="${FIG_LINE}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const sm=[(J.sL[0]+J.sR[0])/2,(J.sL[1]+J.sR[1])/2];
+  s+=ln(sm,J.head,FIG_LINE,11);
+  const L=[["sL","eL"],["eL","hL"],["sR","eR"],["eR","hR"],["hipL","kL"],["kL","fL"],["hipR","kR"],["kR","fR"]];
+  L.forEach(([a,b])=>s+=ln(J[a],J[b],FIG_LINE,11));
+  if(J.batTip)s+=ln(J.hR,J.batTip,BAT_W,6);
+  ["sL","sR","eL","eR","hipL","hipR","kL","kR"].forEach(k=>s+=dot(J[k],3,FIG_DK));
+  s+=dot(J.hL,4.5,HAND,FIG_LINE,1.5)+dot(J.hR,4.5,HAND,FIG_LINE,1.5);
+  s+=shoe(J.fL)+shoe(J.fR);
+  if(J.ball)s+=dot(J.ball,6,"#fff",BALL_BD,2);
+  s+=hd(J.head,J.face||"L");
+  s+=guides;
+  return `<svg viewBox="0 0 ${W} ${H}">${s}</svg>`;}
+function wrist(roll){
+  let s=`<line x1="54" y1="56" x2="150" y2="120" stroke="${FIG_LINE}" stroke-width="14" stroke-linecap="round"/>`+dot([150,120],5,FIG_DK);
+  if(!roll){
+    s+=dot([172,152],19,"#fff",BALL_BD,2)
+     +`<path d="M150 120 Q177 134 181 160" stroke="${HAND}" stroke-width="12" fill="none" stroke-linecap="round"/>`
+     +arr([194,152],[202,182],OK,4);
+  }else{
+    s+=dot([173,146],19,"#fff",BALL_BD,2)
+     +`<path d="M150 120 Q183 120 197 138" stroke="${HAND}" stroke-width="12" fill="none" stroke-linecap="round"/>`
+     +arr([197,128],[216,116],BAD,4);
+  }
+  return `<svg viewBox="0 0 250 250">${s}</svg>`;}
+
+const BAT={face:"L",head:[126,62],sL:[104,90],sR:[150,96],hipL:[108,150],hipR:[150,150],eL:[94,116],hL:[148,92],eR:[172,110],hR:[158,86],kL:[101,216],fL:[99,280],kR:[150,206],fR:[170,278],batTip:[196,48]};
+const PIT={face:"L",head:[136,66],sL:[106,116],sR:[168,94],hipL:[120,158],hipR:[156,154],eL:[96,136],hL:[114,148],eR:[184,76],hR:[196,56],kL:[114,218],fL:[110,280],kR:[170,210],fR:[190,276],ball:[200,50]};
+
+/* 每個技巧頁的乾淨對照圖（輔助線+圖下短標，圖內無重疊文字） */
+const DIAGRAMS={
+"下半身發力與骨盆旋轉":{
+  ok:{svg:fig(BAT, gl(BAT.hipL,BAT.hipR,OK)+gdash([104,90],[150,96],GUIDE)+gdash([99,150],[99,280],"#cfd4db")), desc:"骨盆水平・肩髖分離"},
+  bad:{svg:fig(M(BAT,{head:[96,78],sL:[88,100],sR:[132,94],hipL:[100,152],hipR:[144,138],eL:[80,118],hL:[138,94],eR:[146,110],hR:[150,88],kL:[92,212],fL:[90,280],kR:[166,196],fR:[190,276],batTip:[180,52]}), gl([100,152],[144,138],BAD)+gdash([90,118],[90,280],"#e2c2b4")), desc:"骨盆上頂・重心前衝"}},
+"擊球仰角與不砍劈":{
+  ok:{svg:fig(M(BAT,{eL:[120,116],hL:[170,118],eR:[148,104],hR:[172,118],batTip:[214,88]}), arr([150,158],[208,96],OK,4)), desc:"由下往上・20–30°"},
+  bad:{svg:fig(M(BAT,{eL:[150,94],hL:[176,116],eR:[150,98],hR:[174,114],batTip:[212,156]}), arr([168,92],[210,152],BAD,4)+gdash([214,72],[150,152],"#e2c2b4")), desc:"向下砍劈・十字交叉"}},
+"視線穩定與核心出棒順序":{
+  ok:{svg:fig(BAT, gdash(BAT.head,[184,150],OK)+gring([184,150],OK)), desc:"下巴內收・盯擊球點"},
+  bad:{svg:fig(M(BAT,{head:[126,48],eL:[86,96],hL:[150,90]}), arr([126,40],[126,20],BAD,3)), desc:"下巴上揚・前肘上翹"}},
+"重心留住與下半身直線發力":{
+  ok:{svg:fig(PIT, gdash([138,118],[138,262],GUIDE)), desc:"重心留住・胸口側面"},
+  bad:{svg:fig(M(PIT,{head:[116,78],sL:[112,108],sR:[166,106],eR:[182,96],hR:[196,82]}), gdash([138,118],[138,262],BAD)+arr([138,152],[116,152],BAD,3)), desc:"重心前衝・頭過骨盆軸"}},
+"放球點穩定與動作一致性":{
+  ok:{svg:fig(PIT, gdash(PIT.head,[34,150],OK)+gring([34,150],OK)), desc:"視線鎖捕手・軸心腳釘地"},
+  bad:{svg:fig(M(PIT,{sL:[110,106],sR:[166,106],head:[140,72]}), gdash([140,72],[40,138],BAD)), desc:"前腳過早轉正・肩開掉"}},
+"手臂路徑與護肩":{
+  ok:{svg:fig(M(PIT,{eR:[180,72],hR:[202,52]}), gdash([106,116],[180,72],OK)), desc:"手肘高於肩・手打直"},
+  bad:{svg:fig(M(PIT,{sR:[168,100],eR:[198,122],hR:[216,130]}), gdash([106,116],[168,100],BAD)), desc:"掉手肘・低於肩"}},
+"不傷肩發力（前肩下壓）":{
+  ok:{svg:fig(PIT, gl(PIT.sL,PIT.sR,OK)), desc:"前肩下壓・High 3/4"},
+  bad:{svg:fig(M(PIT,{sL:[106,104],sR:[170,104],eL:[86,96],hL:[70,88],eR:[194,116],hR:[212,122],ball:[220,126]}), gl([106,104],[170,104],BAD)), desc:"兩肩水平・橫甩"}},
+"不傷肩機制（握球與下巴前引）":{
+  ok:{svg:fig(M(PIT,{head:[150,84],eR:[188,86],hR:[206,74]}), arr([150,108],[184,96],OK,3)), desc:"下巴/胸口延伸到最前"},
+  bad:{svg:fig(M(PIT,{head:[120,76],eR:[182,118],hR:[198,150]}), arr([186,110],[200,150],BAD,3)), desc:"手臂硬壓・重心滯後"}},
+"變化球出手":{
+  ok:{svg:wrist(false), desc:"順球線往下扣・不翻腕"},
+  bad:{svg:wrist(true), desc:"提早翻腕（Rolling）"}}
+};
+
+/* ============ 63 張要點小卡 ============ */
+const CARDS=[
+{act:"打擊",page:"下半身發力與骨盆旋轉",parts:["下盤"],type:"要領",q:"後腳掌如何旋轉發力？",a:"大拇指內側往內旋（非小拇指外側），力量向內鎖住，避免腳掌外翻潰散。"},
+{act:"打擊",page:"下半身發力與骨盆旋轉",parts:["髖"],type:"要領",q:"骨盆旋轉的方向？",a:"接近水平旋轉，避免擊球瞬間上下晃 → 穩定擊球點。"},
+{act:"打擊",page:"下半身發力與骨盆旋轉",parts:["下盤","核心"],type:"要領",q:"力量怎麼從地面傳到球棒？",a:"地面→腳→髖→核心→揮棒一路傳遞；前腳踩落煞車踢直當支點，後腳膝蓋往下旋轉（非推蹬）。"},
+{act:"打擊",page:"下半身發力與骨盆旋轉",parts:["核心","軀幹"],type:"要領",q:"什麼是肩髖分離？",a:"下半身先轉、上半身留住到極限再帶動，製造扭轉拉扯（X-Factor）累積爆發。"},
+{act:"打擊",page:"下半身發力與骨盆旋轉",parts:["下盤"],type:"檢查點",q:"後腳『往前推蹬』會怎樣？",a:"重心前衝撈球、失去旋轉軸。正解是膝蓋朝地往下旋轉。"},
+{act:"打擊",page:"下半身發力與骨盆旋轉",parts:["髖"],type:"檢查點",q:"擊球瞬間前腳突然踢直往上頂？",a:"破壞骨盆水平面、擊球點晃動。前腳應在踩落時就踢直支撐。"},
+{act:"打擊",page:"下半身發力與骨盆旋轉",parts:["下盤","髖"],type:"訓練",q:"下半身發力怎麼練？",a:"①後腳墊高(椅子)旋轉，膝蓋朝下不頂椅；②彈力繩繞髖阻力水平旋轉。"},
+{act:"打擊",page:"擊球仰角與不砍劈",parts:["下盤"],type:"要領",q:"重心前後怎麼分配？",a:"前腳70%、後腳30%；用膝蓋下盤往外開空間，非盲目跨大。"},
+{act:"打擊",page:"擊球仰角與不砍劈",parts:["髖","軀幹"],type:"要領",q:"上下半身的啟動順序？",a:"Not together！屁股先轉、上半身留住，下半身先開空間再帶上半身。"},
+{act:"打擊",page:"擊球仰角與不砍劈",parts:["肩","臂"],type:"要領",q:"什麼是水平延伸(Extension)？",a:"手約保持肩高，球棒從啟動到收尾在同一水平面延長，增加好球帶涵蓋。"},
+{act:"打擊",page:"擊球仰角與不砍劈",parts:["腕","手"],type:"要領",q:"帶領手手掌朝哪？",a:"Palm-up（朝上）久一點、由球下方往天空送，擊球瞬間不提早翻腕。"},
+{act:"打擊",page:"擊球仰角與不砍劈",parts:["全身"],type:"要領",q:"理想擊球仰角幾度？",a:"20~30度。由下往上、在前方攔截球（球是往下墜的）。"},
+{act:"打擊",page:"擊球仰角與不砍劈",parts:["腕"],type:"檢查點",q:"向下砍劈會怎樣？",a:"與球下墜軌跡形成十字交叉、容錯極低，易揮空或滾地。"},
+{act:"打擊",page:"擊球仰角與不砍劈",parts:["手"],type:"檢查點",q:"手腕過早Rolling？",a:"球棒軌跡提早向下 → 軟弱內野滾地。"},
+{act:"打擊",page:"擊球仰角與不砍劈",parts:["下盤","腕"],type:"訓練",q:"仰角/不砍劈怎麼練？",a:"①70%前側重心分段打擊；②扁平/不翻腕訓練棒Tee打、手掌維持Palm-up。"},
+{act:"打擊",page:"視線穩定與核心出棒順序",parts:["視線","頭"],type:"要領",q:"打擊最重要的關鍵？",a:"用眼睛打球——從頭到擊中球死盯擊球點，下巴內收。"},
+{act:"打擊",page:"視線穩定與核心出棒順序",parts:["核心"],type:"要領",q:"出棒靠什麼發力？",a:"核心(肚子)深層肌群主動向前頂、擠出，不是扭腰。"},
+{act:"打擊",page:"視線穩定與核心出棒順序",parts:["腕","手"],type:"要領",q:"用球棒哪裡引導找球？",a:"握把末端(Knob)先朝球引導（最短路徑），不要用棒頭撈球。"},
+{act:"打擊",page:"視線穩定與核心出棒順序",parts:["臂"],type:"要領",q:"前手肘的位置？",a:"維持水平向下，不可上翹（上翹會倒棒）。"},
+{act:"打擊",page:"視線穩定與核心出棒順序",parts:["視線"],type:"檢查點",q:"下巴上揚會怎樣？",a:"身體重心後倒、破壞動態視覺，難聚焦球心。"},
+{act:"打擊",page:"視線穩定與核心出棒順序",parts:["核心"],type:"訓練",q:"視線+核心怎麼練？",a:"Tee定置不開體：腳與骨盆鎖定不轉、下巴收緊死盯球、核心向前擠、握把末端先找球。"},
+{act:"打擊",page:"策略與心法",parts:["策略"],type:"觀念",q:"場上怎麼決定攻擊？",a:"The game will tell you——依分數、局數、狀況做最適攻擊，不一味追全壘打。"},
+{act:"打擊",page:"策略與心法",parts:["策略"],type:"觀念",q:"頂尖打者的『自私論』？",a:"把球咬紮實成安打，對自己(數據)和球隊雙贏；刻意推進對球隊好、對你薪水不好。"},
+{act:"打擊",page:"策略與心法",parts:["策略"],type:"觀念",q:"為何把擊球點放前面？",a:"在高速球/變化球下墜『之前』就在前方攔截咬中；放太進來蓋不到球。"},
+{act:"打擊",page:"策略與心法",parts:["心法"],type:"觀念",q:"上場該抱什麼心態？",a:"100%自信，而非『還在調整』的心態。"},
+{act:"打擊",page:"策略與心法",parts:["心法"],type:"觀念",q:"美式訓練哲學？",a:"個人化(數據量身)＋高質量100顆 > 盲目千顆；疲勞重複錯誤動作反效果。"},
+{act:"投球",page:"重心留住與下半身直線發力",parts:["下盤","軀幹"],type:"要領",q:"投球發力的核心觀念？",a:"重心留住、軸心腳Hold、身體側向對準捕手，到滑步最後一刻才轉。"},
+{act:"投球",page:"重心留住與下半身直線發力",parts:["下盤"],type:"要領",q:"跨步大小重要嗎？",a:"不重要，重心有沒有留住才重要。重心太早前衝會步伐死鎖。"},
+{act:"投球",page:"重心留住與下半身直線發力",parts:["髖"],type:"要領",q:"下半身怎麼發力？",a:"跨步落地煞車瞬間，用髖/臀/大腿內側往前直線頂出延伸到放球點。"},
+{act:"投球",page:"重心留住與下半身直線發力",parts:["軀幹","肩"],type:"要領",q:"胸口何時轉正？",a:"不要太早！維持側面更久，創造扭轉時間差、甩鞭發力。"},
+{act:"投球",page:"重心留住與下半身直線發力",parts:["下盤","軀幹"],type:"檢查點",q:"身體太早轉正？",a:"球速上不去、淪為純手臂(arm-throw)。"},
+{act:"投球",page:"重心留住與下半身直線發力",parts:["下盤"],type:"檢查點",q:"重心前衝怎麼自我檢查？",a:"看跨步時頭是否過早超過骨盆垂直軸。"},
+{act:"投球",page:"重心留住與下半身直線發力",parts:["下盤","核心"],type:"訓練",q:"怎麼體會下半身發力？",a:"單膝跪地掌對掌阻力對抗——用後側大腿/臀/核心直線往前頂。"},
+{act:"投球",page:"放球點穩定與動作一致性",parts:["下盤"],type:"要領",q:"軸心腳怎麼站？",a:"大拇指內側死釘地面，抬腳瞬間連同後膝、鼠蹊內側一起鎖定蓄力。"},
+{act:"投球",page:"放球點穩定與動作一致性",parts:["下盤"],type:"要領",q:"前腳落地角度？",a:"稍內斜(約45度)先釘住再轉體(強阻擋)；下肢力大者可直接轉正。"},
+{act:"投球",page:"放球點穩定與動作一致性",parts:["全身","心法"],type:"要領",q:"固定式 vs 開放式？",a:"建議壘上有人無人都用固定式(stretch)，動作一致、心理穩。"},
+{act:"投球",page:"放球點穩定與動作一致性",parts:["視線","頭"],type:"要領",q:"放球點靠什麼穩定？",a:"視線全程不離開捕手、頭不歪；游移則放球點只能靠運氣。"},
+{act:"投球",page:"放球點穩定與動作一致性",parts:["下盤"],type:"檢查點",q:"軸心腳大拇指懸空/外翻？",a:"重心晃動、力量太早溢出。"},
+{act:"投球",page:"放球點穩定與動作一致性",parts:["下盤"],type:"檢查點",q:"前腳過早完全轉正？",a:"下半身洩力 → 肩膀被迫開掉、控球失準。"},
+{act:"投球",page:"放球點穩定與動作一致性",parts:["核心"],type:"訓練",q:"放球點/穩定怎麼練？",a:"橫向側劈腿、鳥狗式對側延伸(頭不歪)、側臥單肘核心抗旋轉+單腿抬。"},
+{act:"投球",page:"手臂路徑與護肩",parts:["肩","臂"],type:"要領",q:"什麼是兩點式投球？",a:"第一點(抬手點)直接到第二點(放球點)，中間不推球。"},
+{act:"投球",page:"手臂路徑與護肩",parts:["臂","手"],type:"要領",q:"『手若直、球就直』？",a:"出手手臂完全打直延伸扣球，禁止放鏢(手肘彎在耳側推球)。"},
+{act:"投球",page:"手臂路徑與護肩",parts:["腕","肩"],type:"要領",q:"怎麼避免掉手肘？",a:"揮臂時掌心輕鬆朝外(不朝天空)，手肘就會自然高於肩膀。"},
+{act:"投球",page:"手臂路徑與護肩",parts:["下盤"],type:"要領",q:"下半身怎麼配合？",a:"前腳跨成穩固弓箭步、雙膝微彎蓄力，用下盤制動發力。"},
+{act:"投球",page:"手臂路徑與護肩",parts:["肩"],type:"檢查點",q:"掉手肘的根因？",a:"常是掌心提早朝天空 → 生理結構迫使手肘下掉；長期必傷肩。"},
+{act:"投球",page:"手臂路徑與護肩",parts:["肩","臂"],type:"訓練",q:"護肩手臂路徑怎麼練？",a:"兩點式下盤弓步傳球：球舉腦後第一點(掌心朝外、手肘高於肩)→弓箭步→打直揮到第二點。"},
+{act:"投球",page:"不傷肩發力（前肩下壓）",parts:["肩"],type:"要領",q:"前田健不傷肩最高精髓？",a:"前肩(手套手左肩)大幅向下傾斜下壓、指向地面，右肩順對角翻高。"},
+{act:"投球",page:"不傷肩發力（前肩下壓）",parts:["肩甲骨"],type:"要領",q:"怎麼抗開體？",a:"前腳落地瞬間左肩甲骨前突留住、往後擰，像橡皮筋壓制上半身提早轉正。"},
+{act:"投球",page:"不傷肩發力（前肩下壓）",parts:["軀幹","胸廓"],type:"要領",q:"胸廓怎麼鎖定？",a:"手套手抱心窩前緊抱，胸廓核心成穩固動力中樞。"},
+{act:"投球",page:"不傷肩發力（前肩下壓）",parts:["臂"],type:"要領",q:"投球手要用力揮嗎？",a:"不用刻意管手！地基做對，右臂會被旋轉鞭打到最安全的 High 3/4。"},
+{act:"投球",page:"不傷肩發力（前肩下壓）",parts:["肩"],type:"檢查點",q:"兩肩水平橫向旋轉？",a:"手套手軟甩、身體開掉，右臂低角度硬扯——肩肘撕裂頭號殺手。"},
+{act:"投球",page:"不傷肩發力（前肩下壓）",parts:["肩","肩甲骨"],type:"訓練",q:"前肩下壓怎麼練？",a:"胸廓緊抱、前肩下壓定格滑行(10-15次)；肩甲骨突前防開體擺臂。"},
+{act:"投球",page:"不傷肩機制（握球與下巴前引）",parts:["手","指"],type:"要領",q:"握球該多緊？",a:"像拿生雞蛋一樣輕柔、不能捏破。死捏→緊繃傳到手肘鎖死肩。"},
+{act:"投球",page:"不傷肩機制（握球與下巴前引）",parts:["頭","下巴"],type:"要領",q:"放球延伸的秘訣？",a:"出手瞬間下巴與胸口是全身最前端(躺本壘板前)；壓低球靠腰核心前滑，不是手臂硬壓。"},
+{act:"投球",page:"不傷肩機制（握球與下巴前引）",parts:["下盤"],type:"要領",q:"怎麼拉長步幅？",a:"後腳平放、想像前方隧道、下半身向下向前滑進，步幅可達身高90-100%。"},
+{act:"投球",page:"不傷肩機制（握球與下巴前引）",parts:["心法"],type:"觀念",q:"控球的心法？",a:"想『把球投穿手套(throw through)』非『投到手套』→強迫完整延伸、控球變準。"},
+{act:"投球",page:"不傷肩機制（握球與下巴前引）",parts:["手"],type:"檢查點",q:"怎麼檢查握太緊？",a:"放球定格時請人從正面拿走手套裡的球——握得鬆能輕鬆拿走＝正確。"},
+{act:"投球",page:"變化球出手",parts:["手","指"],type:"要領",q:"變化球的共通通則？",a:"揮臂速度與直球一模一樣、絕不減速；手指放鬆，靠握法與指尖釋放製造旋轉。"},
+{act:"投球",page:"變化球出手",parts:["腕"],type:"要領",q:"滑球怎麼出手？",a:"像投直球的感覺，放球順球線往下扣，不翻腕；翻腕會退化成好打的曲球。"},
+{act:"投球",page:"變化球出手",parts:["腕","肩"],type:"要領",q:"曲球怎麼不傷肩？",a:"握馬蹄形、肩不轉，手腕朝球側邊直接向下甩扣；傳統用肩硬掰15歲前手肘報銷。"},
+{act:"投球",page:"變化球出手",parts:["手","指"],type:"要領",q:"變速球怎麼製造下墜？",a:"放鬆手指、同速揮臂，球從最長中指指尖自然滾出 → 降轉速 → 大垂直下墜。"},
+{act:"投球",page:"變化球出手",parts:["腕"],type:"檢查點",q:"變化球揮臂減速？",a:"打者辨識擺臂時差提早鎖定；不對稱煞車傷手肘。"}
+];
+CARDS.forEach((c,k)=>c.id=k);
+const TYPE_CLS={"要領":"t-yao","檢查點":"t-chk","訓練":"t-trn","觀念":"t-gn"};
+
+/* ============ UI ============ */
+let fAct="all",fType="all",fParts=new Set(),favOnly=false,kw="",list=[],i=0;
+let fav=new Set();
+try{const s=JSON.parse(localStorage.getItem("bbcard2")||"{}");
+  if(s.fAct)fAct=s.fAct;if(s.fType)fType=s.fType;if(Array.isArray(s.fParts))fParts=new Set(s.fParts);
+  if(typeof s.favOnly==="boolean")favOnly=s.favOnly;if(typeof s.i==="number")i=s.i;
+  if(Array.isArray(s.fav))fav=new Set(s.fav);}catch(e){}
+function save(){try{localStorage.setItem("bbcard2",JSON.stringify({fAct,fType,fParts:[...fParts],favOnly,i,fav:[...fav]}));}catch(e){}}
+
+const $=id=>document.getElementById(id);
+const order=["下盤","髖","核心","軀幹","胸廓","肩","肩甲骨","臂","腕","手","指","視線","頭","下巴","策略","心法","全身"];
+const allParts=[...new Set(CARDS.flatMap(c=>c.parts))].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+const pr=$("partRow");
+allParts.forEach(p=>{const s=document.createElement("span");s.className="chip"+(fParts.has(p)?" on":"");s.textContent=p;
+  s.onclick=()=>{fParts.has(p)?fParts.delete(p):fParts.add(p);s.classList.toggle("on");apply();};pr.appendChild(s);});
+/* 收藏篩選鈕 */
+const favBtn=document.createElement("span");favBtn.className="chip star"+(favOnly?" on":"");favBtn.textContent="★ 收藏";
+favBtn.style.marginLeft="auto";favBtn.onclick=()=>{favOnly=!favOnly;favBtn.classList.toggle("on");apply();};pr.appendChild(favBtn);
+
+function setAct(a){fAct=a;document.querySelectorAll('[data-act]').forEach(e=>e.classList.toggle("on",e.dataset.act===a));apply();}
+function setType(t){fType=t;document.querySelectorAll('[data-type]').forEach(e=>e.classList.toggle("on",e.dataset.type===t));apply();}
+function onSearch(){kw=$("search").value.trim().toLowerCase();apply();}
+
+function apply(){
+  list=CARDS.filter(c=>{
+    if(fAct!=="all"&&c.act!==fAct)return false;
+    if(fType!=="all"&&c.type!==fType)return false;
+    if(fParts.size&&!c.parts.some(p=>fParts.has(p)))return false;
+    if(favOnly&&!fav.has(c.id))return false;
+    if(kw&&!(c.q+c.a+c.page).toLowerCase().includes(kw))return false;
+    return true;});
+  if(i>=list.length)i=0;
+  render();
+}
+const pad2=k=>String(k).padStart(2,"0");
+function render(){
+  $("count").textContent="共 "+CARDS.length+" · 顯示 "+list.length;
+  const card=$("card");
+  if(!list.length){
+    card.innerHTML=`<div class="empty"><div class="eb">${favOnly?'☆':'⌀'}</div><p>${favOnly?'還沒有收藏的卡片':'沒有符合篩選的卡'}</p><div class="es">${favOnly?'在卡片右上角點☆即可收藏':'放寬上方的篩選條件試試'}</div></div>`;
+    $("prog").textContent="00 / 00";$("pbar").style.width="0";save();return;
+  }
+  const c=list[i],ac=c.act==="打擊"?"bat":"pit",isFav=fav.has(c.id);
+  const d=DIAGRAMS[c.page];let figHtml="";
+  if(d){figHtml=`<div class="figpair">
+    <div class="figcol ok"><div class="figcap"><span class="mk">✓</span><span class="cl">正確</span></div><div class="figbox">${d.ok.svg}</div><p class="figdesc">${d.ok.desc}</p></div>
+    <div class="figcol bad"><div class="figcap"><span class="mk">✕</span><span class="cl">錯誤</span></div><div class="figbox">${d.bad.svg}</div><p class="figdesc">${d.bad.desc}</p></div>
+  </div>`;}
+  card.innerHTML=`<div class="chead">
+      <div class="badges"><span class="bdg ${ac}">${c.act}</span><span class="bdg ${TYPE_CLS[c.type]}">${c.type}</span></div>
+      <button class="star ${isFav?'on':''}" onclick="toggleFav()" aria-label="收藏">${isFav?'★':'☆'}</button>
+    </div>
+    <div class="q">${c.q}</div>
+    <div class="a">${c.a}</div>
+    <div class="parts">${c.parts.map(p=>`<span class="pt">${p}</span>`).join("")}</div>
+    ${figHtml}
+    <div class="src"><span class="src-k">出處</span><span>${c.page}</span></div>`;
+  $("prog").textContent=pad2(i+1)+" / "+pad2(list.length);
+  $("pbar").style.width=((i+1)/list.length*100)+"%";
+  window.scrollTo({top:0,behavior:"smooth"});
+  save();
+}
+function toggleFav(){const c=list[i];if(!c)return;fav.has(c.id)?fav.delete(c.id):fav.add(c.id);
+  if(favOnly){apply();}else{render();}}
+function next(){if(!list.length)return;i=(i+1)%list.length;render();}
+function prev(){if(!list.length)return;i=(i-1+list.length)%list.length;render();}
+function shuffle(){for(let k=list.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[list[k],list[j]]=[list[j],list[k]];}i=0;render();}
+
+document.addEventListener("keydown",e=>{if(e.target.id==="search")return;if(e.key==="ArrowRight")next();else if(e.key==="ArrowLeft")prev();});
+let x0=null;
+document.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;},{passive:true});
+document.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>50){dx<0?next():prev();}x0=null;},{passive:true});
+
+/* init */
+document.querySelectorAll('[data-act]').forEach(e=>e.classList.toggle("on",e.dataset.act===fAct));
+document.querySelectorAll('[data-type]').forEach(e=>e.classList.toggle("on",e.dataset.type===fType));
+apply();
+</script>
+</body>
+</html>
